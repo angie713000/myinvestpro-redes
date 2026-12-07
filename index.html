@@ -176,17 +176,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cpy]'); if
   const ok=()=>{b.textContent='Copiado'; setTimeout(()=>b.textContent='Copiar',1600)};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{})}else{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}});
 const bx=t=>`<div class="cpbox"><div class="pr">${esc(t)}</div><button class="cp" data-cpy>Copiar</button></div>`;
+const LINK_SZ={'LinkedIn':'Image size for the LinkedIn post that carries a link: 1.91:1 horizontal link-preview image, 1200 × 627 px (same scene recomposed horizontally; keep the text inside the central area).','Facebook':'Image size for the Facebook post that carries a link: 1.91:1 horizontal link-preview image, 1200 × 630 px (same scene recomposed horizontally; keep the text inside the central area).'};
+function isLink(c,p){ return c.k==='img'&&(p.red==='LinkedIn'||p.red==='Facebook')&&c.copy.includes('myinvestpro.com'); }
 function compose(c,p,q){
   const img=c.k==='car'||c.k==='img'; let out='Scene: '+q[1]+'\n\nText on screen: '+q[2]+'\n'+(img?TXT_IMG:TXT_VID);
   if(img&&FOOT) out+=' Add a small footer line at the bottom of every image with this exact text: «'+FOOT[p.idioma]+'».';
   out+='\n\n'+BRAND+'\n\n';
-  if(img) out+=TECH_IMG+'\n\nImage size: '+p.red+' 4:5 vertical, 1080 × 1350 px. Keep every word and the logo area inside a safe margin of about 8% from each edge.';
+  if(img) out+=TECH_IMG+'\n\n'+(isLink(c,p)?LINK_SZ[p.red]:'Image size: '+p.red+' 4:5 vertical, 1080 × 1350 px.')+' Keep every word and the logo area inside a safe margin of about 8% from each edge.';
   else out+=TECH_VID+'\n\n'+VSZ(p.red);
   return out; }
 function pieceDetail(p){
   const c=CT[p.fecha]; if(!c) return '';
   const net=(D.nets.find(n=>n[0]===p.red)||[])[2]||''; const hr=net.split('·').pop().trim();
-  let h=`<h4 class="sh">Dónde y cuándo se publica</h4><p class="nt"><b>${p.red}</b> · ${hr} (${TZ}) · ${c.k==='car'?'Carrusel':(c.k==='img'?'Foto fija':'Video')}</p>`;
+  let h=`<h4 class="sh">Dónde y cuándo se publica</h4><p class="nt"><b>${p.red}</b> · ${hr} (${TZ}) · ${c.k==='car'?'Carrusel':(c.k==='img'?(isLink(c,p)?'Foto fija con enlace 1.91:1':'Foto fija'):'Video')}</p>`;
   h+=`<h4 class="sh">Texto de la publicación · ${LANG[p.idioma].toLowerCase()}</h4>`+bx(c.copy+'\n\n'+c.tags);
   if(c.guion) h+=`<h4 class="sh">${c.k==='scr'?'Guion de la voz':'Guion completo (lo que dice la persona)'}</h4>`+bx(c.guion);
   if(c.k==='scr'){
